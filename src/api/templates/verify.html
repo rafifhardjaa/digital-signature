@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Verifikasi Dokumen | Mini-CA{% endblock %}
+{% block content %}
+<div class="workspace">
+  <aside class="workspace-aside">
+    <h1>Verifikasi dokumen</h1>
+    <p class="lede">
+      Unggah dokumen, berkas <code>.sig</code>, dan sertifikat signer. Sistem
+      mencocokkannya dengan Root CA yang tersimpan di server.
+    </p>
+    <ul class="legend">
+      <li><strong>VALID</strong>: sertifikat sah, dokumen utuh, tanda tangan cocok.</li>
+      <li><strong>TAMPERED</strong>: isi dokumen berubah setelah ditandatangani.</li>
+      <li><strong>INVALID SIGNATURE</strong>: hash cocok, tetapi tanda tangan tidak sah.</li>
+      <li><strong>UNTRUSTED SIGNER</strong>: sertifikat bukan terbitan Root CA sistem atau sudah kedaluwarsa.</li>
+    </ul>
+  </aside>
+
+  <div class="workspace-main">
+    <section class="sheet" aria-labelledby="judul-form-verify">
+      <header class="sheet-head">
+        <div class="sheet-heading">
+          <span class="sheet-no" aria-hidden="true">01</span>
+          <h2 id="judul-form-verify">Berkas pemeriksaan</h2>
+        </div>
+      </header>
+
+      <form method="post" action="/verify" enctype="multipart/form-data" class="form">
+        <div class="field">
+          <label for="verify-document">Dokumen</label>
+          <input id="verify-document" type="file" name="document" required>
+          {% if document_name %}<span class="hint">Dokumen sebelumnya: {{ document_name }}</span>{% endif %}
+        </div>
+        <div class="field">
+          <label for="verify-sig">Berkas signature (.sig)</label>
+          <input id="verify-sig" type="file" name="signature_file" accept=".sig,.json" required>
+        </div>
+        <div class="field">
+          <label for="verify-cert">Sertifikat signer (signer_cert.pem)</label>
+          <input id="verify-cert" type="file" name="cert_file" accept=".pem,.crt" required>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Verifikasi dokumen</button>
+        </div>
+      </form>
+    </section>
+
+    {% if result %}
+    <section class="sheet result-sheet" aria-labelledby="judul-hasil-verify">
+      <div class="verdict">
+        <div class="verdict-copy">
+          <h2 id="judul-hasil-verify">Hasil verifikasi</h2>
+          <p class="result-reason">{{ result.reason }}</p>
+        </div>
+        <div class="seal {{ 'badge-valid seal-valid' if result.is_valid else 'badge-invalid seal-invalid' }}" role="status">
+          {{ result.status.value }}
+        </div>
+      </div>
+
+      <dl class="facts">
+        <div class="fact">
+          <dt>Dokumen</dt>
+          <dd>{{ document_name }}</dd>
+        </div>
+        <div class="fact">
+          <dt>SHA-256 dokumen (dihitung ulang)</dt>
+          <dd><code class="hash">{{ result.sha256_hash }}</code></dd>
+        </div>
+        <div class="fact">
+          <dt>Common Name signer</dt>
+          <dd>{{ result.signer_common_name or '-' }}</dd>
+        </div>
+        <div class="fact">
+          <dt>Organization signer</dt>
+          <dd>{{ result.signer_organization or '-' }}</dd>
+        </div>
+      </dl>
+
+      <div class="actions">
+        <a class="btn btn-quiet" href="/verify">Verifikasi dokumen lain</a>
+      </div>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

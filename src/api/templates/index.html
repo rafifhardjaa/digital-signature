@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Mini-CA | Tanda tangan dan verifikasi dokumen{% endblock %}
+{% block content %}
+<section class="spread">
+  <div class="spread-lead">
+    <h1>Tanda tangani dokumen, lalu buktikan keasliannya.</h1>
+    <p class="lede">
+      Portal lokal untuk membuat Root CA sendiri, menerbitkan sertifikat signer,
+      menandatangani dokumen dengan Ed25519, dan memeriksa apakah dokumen
+      berubah setelah ditandatangani.
+    </p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/sign">Tandatangani dokumen</a>
+      <a class="btn btn-quiet" href="/verify">Verifikasi dokumen</a>
+    </div>
+  </div>
+
+  <aside class="ledger" aria-labelledby="status-sistem">
+    <h2 id="status-sistem" class="ledger-title">Status sistem</h2>
+    <dl class="ledger-rows">
+      <div class="ledger-row">
+        <dt>Root CA</dt>
+        <dd>
+          <span class="state {{ 'badge-valid' if ca_ready else 'badge-invalid' }}">
+            {{ 'Aktif' if ca_ready else 'Belum Ada' }}
+          </span>
+        </dd>
+      </div>
+      <div class="ledger-row">
+        <dt>Sertifikat signer</dt>
+        <dd>
+          <span class="state {{ 'badge-valid' if signer_ready else 'badge-invalid' }}">
+            {{ 'Terdaftar' if signer_ready else 'Belum Ada' }}
+          </span>
+        </dd>
+      </div>
+    </dl>
+    <p class="ledger-note">
+      {% if not ca_ready %}
+      Mulai dari membuat Root CA agar sertifikat signer bisa diterbitkan.
+      {% elif not signer_ready %}
+      Root CA aktif. Daftarkan identitas signer untuk menerbitkan kuncinya.
+      {% else %}
+      Root CA dan signer siap. Unduh berkas signer di halaman Setup bila belum tersimpan.
+      {% endif %}
+    </p>
+    <p class="ledger-link">
+      {% if not ca_ready %}
+      <a href="/setup">Buat Root CA</a>
+      {% elif not signer_ready %}
+      <a href="/setup#signer">Daftarkan signer</a>
+      {% else %}
+      <a href="/setup">Kelola berkas CA dan signer</a>
+      {% endif %}
+    </p>
+  </aside>
+</section>
+
+<section class="flow" aria-labelledby="alur-kerja">
+  <h2 id="alur-kerja" class="section-title">Alur kerja</h2>
+  <ol class="flow-list">
+    <li class="flow-item">
+      <span class="flow-no" aria-hidden="true">01</span>
+      <div class="flow-body">
+        <h3>Inisialisasi Root CA</h3>
+        <p>
+          Admin membuat Root CA lokal di <a href="/setup">Setup CA</a>. Private key CA
+          tetap di server, sertifikat publiknya dipakai untuk memeriksa sertifikat signer.
+        </p>
+      </div>
+    </li>
+    <li class="flow-item">
+      <span class="flow-no" aria-hidden="true">02</span>
+      <div class="flow-body">
+        <h3>Registrasi signer &amp; tanda tangan</h3>
+        <p>
+          Signer mendaftarkan nama dan organisasi dengan passphrase, mengunduh
+          <code>signer_key.pem</code> serta <code>signer_cert.pem</code>, lalu menandatangani
+          dokumen untuk mendapatkan berkas <code>.sig</code>.
+        </p>
+      </div>
+    </li>
+    <li class="flow-item">
+      <span class="flow-no" aria-hidden="true">03</span>
+      <div class="flow-body">
+        <h3>Verifikasi</h3>
+        <p>
+          Verifier mengunggah dokumen, berkas <code>.sig</code>, dan <code>signer_cert.pem</code>.
+          Hasilnya salah satu dari VALID, TAMPERED, INVALID SIGNATURE, atau UNTRUSTED SIGNER.
+        </p>
+      </div>
+    </li>
+  </ol>
+</section>
+{% endblock %}

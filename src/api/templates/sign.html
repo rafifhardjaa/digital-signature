@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Tandatangani Dokumen | Mini-CA{% endblock %}
+{% block content %}
+<div class="workspace">
+  <aside class="workspace-aside">
+    <h1>Tandatangani dokumen</h1>
+    <p class="lede">
+      Unggah dokumen dan private key signer, lalu masukkan passphrase. Sistem
+      membuat berkas <code>.sig</code> terpisah tanpa mengubah dokumen asli.
+    </p>
+    <ul class="notes">
+      <li>Dokumen asli tidak diubah. Hasilnya satu berkas <code>.sig</code> berformat JSON.</li>
+      <li>Private key hanya dibuka di memori memakai passphrase Anda.</li>
+      <li>Bagikan dokumen, berkas <code>.sig</code>, dan <code>signer_cert.pem</code> ke verifier.</li>
+    </ul>
+  </aside>
+
+  <div class="workspace-main">
+    <section class="sheet" aria-labelledby="judul-form-sign">
+      <header class="sheet-head">
+        <div class="sheet-heading">
+          <span class="sheet-no" aria-hidden="true">01</span>
+          <h2 id="judul-form-sign">Dokumen &amp; kunci</h2>
+        </div>
+      </header>
+
+      <form method="post" action="/sign" enctype="multipart/form-data" class="form">
+        <div class="field">
+          <label for="sign-document">Dokumen (PDF, TXT, gambar, atau biner apa pun)</label>
+          <input id="sign-document" type="file" name="document" required>
+          {% if document_name %}<span class="hint">Dokumen sebelumnya: {{ document_name }}</span>{% endif %}
+        </div>
+        <div class="field">
+          <label for="sign-key">Private key signer (signer_key.pem)</label>
+          <input id="sign-key" type="file" name="key_file" accept=".pem,.key" required>
+        </div>
+        <div class="field">
+          <label for="sign-pass">Passphrase</label>
+          <input id="sign-pass" type="password" name="passphrase" autocomplete="off" placeholder="Masukkan passphrase private key">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Tandatangani dokumen</button>
+        </div>
+      </form>
+    </section>
+
+    {% if result %}
+    <section class="sheet result-sheet" aria-labelledby="judul-hasil-sign">
+      <header class="sheet-head">
+        <div class="sheet-heading">
+          <span class="sheet-no" aria-hidden="true">02</span>
+          <h2 id="judul-hasil-sign">Dokumen ditandatangani</h2>
+        </div>
+        <span class="state badge-valid">SIGNED</span>
+      </header>
+
+      <p class="muted">
+        Berkas asli <strong>{{ document_name }}</strong> tidak diubah. Kirim
+        <code>{{ sig_filename }}</code> bersama dokumen dan <code>signer_cert.pem</code>
+        ke verifier.
+      </p>
+
+      <dl class="facts">
+        <div class="fact">
+          <dt>SHA-256 dokumen</dt>
+          <dd><code class="hash">{{ result.sha256_hash }}</code></dd>
+        </div>
+        <div class="fact">
+          <dt>Algoritma</dt>
+          <dd>{{ result.algorithm }}</dd>
+        </div>
+        <div class="fact">
+          <dt>Timestamp</dt>
+          <dd>{{ result.timestamp }}</dd>
+        </div>
+      </dl>
+
+      <div class="actions">
+        <a class="btn btn-primary" download="{{ sig_filename }}" href="{{ sig_data_uri }}">Unduh {{ sig_filename }}</a>
+        <a class="btn btn-quiet" href="/sign">Tandatangani dokumen lain</a>
+      </div>
+
+      <div class="field raw-sig">
+        <label for="raw-sig">Isi berkas .sig</label>
+        <textarea id="raw-sig" readonly rows="8">{{ sig_json }}</textarea>
+      </div>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Permintaan Tidak Valid | Mini-CA{% endblock %}
+{% block content %}
+<div class="workspace">
+  <aside class="workspace-aside">
+    <h1>Permintaan tidak valid</h1>
+    <p class="lede">Form yang dikirim belum lengkap atau formatnya tidak dikenali.</p>
+  </aside>
+  <div class="workspace-main">
+    <section class="sheet">
+      <p>{{ error }}</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="{{ back_url or '/' }}">Kembali ke form</a>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

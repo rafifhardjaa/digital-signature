@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Setup CA dan Signer | Mini-CA{% endblock %}
+{% block content %}
+<div class="workspace">
+  <aside class="workspace-aside">
+    <h1>Setup Root CA &amp; signer</h1>
+    <p class="lede">
+      Dua langkah awal sebelum dokumen bisa ditandatangani: siapkan Root CA,
+      lalu terbitkan sertifikat untuk signer.
+    </p>
+    <ul class="notes">
+      <li>Root CA memakai Ed25519 dan ditandatangani sendiri.</li>
+      <li>Private key signer dienkripsi PKCS#8 dengan passphrase Anda.</li>
+      <li>Root CA yang sudah ada tidak ditimpa lewat halaman ini.</li>
+    </ul>
+  </aside>
+
+  <div class="workspace-main">
+    <section class="sheet" aria-labelledby="judul-ca">
+      <header class="sheet-head">
+        <div class="sheet-heading">
+          <span class="sheet-no" aria-hidden="true">01</span>
+          <h2 id="judul-ca">Root CA</h2>
+        </div>
+        <span class="state {{ 'badge-valid' if ca_ready else 'badge-invalid' }}">
+          {{ 'Sudah Ada' if ca_ready else 'Belum Ada' }}
+        </span>
+      </header>
+
+      {% if ca_ready %}
+      <p class="muted">
+        Root CA sudah diinisialisasi. Sertifikat ini menjadi acuan kepercayaan saat
+        verifikasi dokumen di portal.
+      </p>
+      <a class="btn btn-quiet btn-sm" href="/setup/download/ca-cert">Unduh ca_cert.pem</a>
+      {% else %}
+      <p class="muted">
+        Buat pasangan kunci dan sertifikat Root CA. Private key disimpan di
+        <code>keys/ca_key.pem</code>, sertifikatnya di <code>certs/ca_cert.pem</code>.
+      </p>
+      <form method="post" action="/setup/ca" class="form">
+        <div class="field">
+          <label for="ca-cn">Common Name</label>
+          <input id="ca-cn" type="text" name="common_name" value="Cyber Sec Root CA" required>
+        </div>
+        <div class="field">
+          <label for="ca-org">Organization</label>
+          <input id="ca-org" type="text" name="organization" value="Cyber Sec" required>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Buat Root CA</button>
+        </div>
+      </form>
+      {% endif %}
+    </section>
+
+    <section class="sheet" id="signer" aria-labelledby="judul-signer">
+      <header class="sheet-head">
+        <div class="sheet-heading">
+          <span class="sheet-no" aria-hidden="true">02</span>
+          <h2 id="judul-signer">Sertifikat signer</h2>
+        </div>
+        <span class="state {{ 'badge-valid' if signer_ready else 'badge-invalid' }}">
+          {{ 'Sudah Ada' if signer_ready else 'Belum Ada' }}
+        </span>
+      </header>
+
+      {% if ca_ready %}
+      <p class="muted">
+        Isi identitas signer dan passphrase. Sertifikat signer akan ditandatangani
+        oleh Root CA di atas.
+      </p>
+      <form method="post" action="/setup/signer" class="form">
+        <div class="field">
+          <label for="signer-cn">Common Name (nama signer)</label>
+          <input id="signer-cn" type="text" name="common_name" placeholder="Nama lengkap signer" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="signer-org">Organization</label>
+          <input id="signer-org" type="text" name="organization" placeholder="Nama organisasi" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="signer-pass">Passphrase (minimal 8 karakter)</label>
+          <input id="signer-pass" type="password" name="passphrase" minlength="8" autocomplete="new-password" required>
+          <span class="hint">Passphrase ini dipakai lagi saat menandatangani dokumen.</span>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Terbitkan sertifikat signer</button>
+        </div>
+      </form>
+      {% else %}
+      <p class="alert alert-warn">
+        Buat Root CA terlebih dahulu. Sertifikat signer harus diterbitkan oleh Root CA.
+      </p>
+      {% endif %}
+
+      {% if signer_ready %}
+      <div class="download-box">
+        <h3>Berkas signer</h3>
+        <p class="muted">
+          Unduh dan simpan kedua berkas ini. <code>signer_key.pem</code> bersifat rahasia
+          dan hanya bisa dibuka dengan passphrase Anda. <code>signer_cert.pem</code>
+          bersifat publik dan dibagikan ke verifier.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary btn-sm" href="/setup/download/signer-key">Unduh signer_key.pem</a>
+          <a class="btn btn-quiet btn-sm" href="/setup/download/signer-cert">Unduh signer_cert.pem</a>
+        </div>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
